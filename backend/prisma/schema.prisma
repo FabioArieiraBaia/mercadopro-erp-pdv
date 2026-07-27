@@ -1,0 +1,127 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Store {
+  id                Int      @id @default(autoincrement())
+  name              String
+  cnpj              String   @unique
+  stateRegistration String?
+  address           String
+  taxRegime         String
+  sales             Sale[]
+}
+
+model User {
+  id       Int    @id @default(autoincrement())
+  username String @unique
+  password String
+  role     String
+  sales    Sale[]
+}
+
+model Product {
+  id             Int              @id @default(autoincrement())
+  barcode        String?          @unique
+  plu            String?          @unique
+  name           String
+  price          Float
+  costPrice      Float
+  unit           String
+  ncm            String
+  cfop           String
+  isWeighted     Boolean          @default(false)
+  stock          Float            @default(0)
+  minStock       Float            @default(0)
+  expirationDate DateTime?
+  batchNumber    String?
+  batches        InventoryBatch[]
+  saleItems      SaleItem[]
+}
+
+model InventoryBatch {
+  id             Int       @id @default(autoincrement())
+  productId      Int
+  batchNumber    String
+  expirationDate DateTime
+  quantity       Float
+  product        Product   @relation(fields: [productId], references: [id])
+}
+
+model Sale {
+  id             Int              @id @default(autoincrement())
+  storeId        Int
+  userId         Int
+  total          Float
+  status         String
+  createdAt      DateTime         @default(now())
+  
+  store          Store            @relation(fields: [storeId], references: [id])
+  user           User             @relation(fields: [userId], references: [id])
+  items          SaleItem[]
+  payments       Payment[]
+  fiscalDocument FiscalDocument?
+}
+
+model SaleItem {
+  id          Int     @id @default(autoincrement())
+  saleId      Int
+  productId   Int
+  productName String
+  quantity    Float
+  unitPrice   Float
+  total       Float
+  
+  sale        Sale    @relation(fields: [saleId], references: [id])
+  product     Product @relation(fields: [productId], references: [id])
+}
+
+model Payment {
+  id     Int    @id @default(autoincrement())
+  saleId Int
+  method String
+  amount Float
+  
+  sale   Sale   @relation(fields: [saleId], references: [id])
+}
+
+model FiscalDocument {
+  id        Int      @id @default(autoincrement())
+  type      String
+  key       String   @unique
+  xml       String
+  status    String
+  saleId    Int      @unique
+  protocol  String?
+  createdAt DateTime @default(now())
+  
+  sale      Sale     @relation(fields: [saleId], references: [id])
+}
+
+model Employee {
+  id            Int       @id @default(autoincrement())
+  name          String
+  cpf           String    @unique
+  role          String
+  salary        Float
+  admissionDate DateTime
+  payrolls      Payroll[]
+}
+
+model Payroll {
+  id             Int      @id @default(autoincrement())
+  employeeId     Int
+  referenceMonth String
+  grossSalary    Float
+  inss           Float
+  irrf           Float
+  fgts           Float
+  netSalary      Float
+  
+  employee       Employee @relation(fields: [employeeId], references: [id])
+}

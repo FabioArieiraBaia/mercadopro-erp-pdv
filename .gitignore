@@ -1,0 +1,15 @@
+# Node & Build artifacts
+node_modules/
+dist/
+dist_installer/
+.vite/
+*.log
+
+# OS files
+Thumbs.db
+.DS_Store
+*.tmp
+
+# Environment variables
+.env
+.env.local
